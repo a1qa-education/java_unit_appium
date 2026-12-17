@@ -9,6 +9,8 @@ import org.openqa.selenium.Dimension;
 import org.openqa.selenium.Point;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.support.ui.ExpectedCondition;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -22,10 +24,8 @@ public class BaseAndroidTest {
     protected static final int PORT = 4723;
     protected static final int MAX_WAIT = 10;
     private static final int DEFAULT_SWIPE_TIMEOUT = 500;
-    //TODO: set app id
-    public static final String APP_ID = "";
-    //TODO: set device id
-    private static final String UDID = "";
+    public static final String APP_ID = "com.appiumpro.the_app";
+    private static final String UDID = "ZT322WP6ZB";
 
     private AppiumDriverLocalService service;
     protected AndroidDriver driver;
@@ -49,13 +49,21 @@ public class BaseAndroidTest {
         options.setCapability("appium:chromedriverAutodownload", true);
         driver = new AndroidDriver(service.getUrl(), options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(MAX_WAIT));
+        driver.activateApp(APP_ID);
     }
 
     @AfterMethod
     public void afterMethod() {
-        //TODO: add the logic to shut down application
+        //add the logic to shut down application
         if (driver != null) {
-            driver.quit();
+            try {
+                driver.terminateApp(APP_ID);
+            } catch (Exception e) {
+                System.out.println("Terminate failed: " + e.getMessage());
+            } finally {
+                driver.quit();
+            }
+
         }
         if (service != null) {
             service.stop();
@@ -63,8 +71,8 @@ public class BaseAndroidTest {
     }
 
     protected void waitAndClick(By locator) {
-        //TODO: wait for element clickable
-        //TODO: click the element
+        wait.until(ExpectedConditions.elementToBeClickable(locator));
+        driver.findElement(locator).click();
     }
 
     protected void scrollToElement(By childLocator) {
